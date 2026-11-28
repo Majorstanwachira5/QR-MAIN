@@ -9,6 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@reown/appkit": "^2.0.0",
+    "@reown/appkit-adapter-tron": "^2.0.0",
     "axios": "^1.6.2",
     "buffer": "^6.0.3",
     "ethers": "^6.9.0",
