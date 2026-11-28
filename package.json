@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "@reown/appkit": "^2.0.0",
+    "@reown/appkit-adapter-tron": "^2.0.0",
+    "tronweb": "^6.5.2"
+  }
+}
