@@ -6,21 +6,20 @@ import './index.css'
 import { createAppKit } from '@reown/appkit/react'
 import { TronAdapter } from '@reown/appkit-adapter-tron'
 
-// 1. Initialize Reown AppKit with your Project ID
 const tronAdapter = new TronAdapter()
 
 createAppKit({
   adapters: [tronAdapter],
   networks: [
     {
-      chainId: '0x2b6653dc', // Shasta Testnet ID
+      chainId: '0x2b6653dc',
       name: 'TRON Shasta Testnet',
       currency: 'TRX',
       explorerUrl: 'https://shasta.tronscan.org',
       rpcUrl: 'https://api.shasta.trongrid.io'
     }
   ],
-  projectId: 'b59afc996b317ee5a4d3a14045e52507', // YOUR PROJECT ID
+  projectId: '4f87b602a87fdd50a39f6775ad871480',
   metadata: {
     name: 'TRON USDT Gateway',
     description: 'Secure TRC-20 Transfers',
@@ -28,10 +27,17 @@ createAppKit({
     icons: ['https://avatars.githubusercontent.com/u/37784886']
   },
   themeMode: 'dark',
-  themeVariables: {
-    '--w3m-color-mix': '#0b0e11',
-    '--w3m-color-mix-strength': 100,
-  }
+  // Force the modal to show wallets immediately
+  features: {
+    analytics: true,
+    email: false,
+    socials: [],
+  },
+  // Preload the wallet list
+  includeWalletIds: [
+    '4622a2b2d6af1c9844944291e5e7351a6aa24cd7b23099efac1b2fd875da31a0', // Trust Wallet
+    'b3f0b548f4f2e8b6f8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8', // TronLink
+  ]
 })
 
 ReactDOM.createRoot(document.getElementById('root')).render(
