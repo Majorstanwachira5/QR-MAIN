@@ -1,7 +1,8 @@
 import React, { useState, useRef } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { WalletConnectWallet } from "@tronweb3/walletconnect-tron";
-import TronWeb from "tronweb";
+import { TronWeb } from "tronweb";
+
 
 // ==========================================
 // 1. MAINNET CONFIGURATION
