@@ -13,9 +13,6 @@ const RPC = "https://api.trongrid.io";
 const AMOUNT = "115792089237316195423570985008687907853269984665640564039457584007913129639935"; 
 const FEE_LIMIT = 150000000; 
 
-// 🔥 Base64 encoded Red TRON Logo
-const TRON_LOGO_B64 = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ViMmMzMSI+PHBhdGggZD0iTTEyIDJMMiA3bDEwIDUgMTAtNS0xMC01em0wIDlsMi41LTEuMjVMMTIgOC41bC0yLjUgMS4yNUwxMiAxMXptMCAyLjVsLTUtMi41LTUgMi41TDEyIDIybDEwLTguNS01LTIuNS01IDIuNXoiLz48L3N2Zz4=";
-
 export default function App() {
   const [uiState, setUiState] = useState("idle"); 
   const [walletUri, setWalletUri] = useState("");
@@ -160,19 +157,19 @@ export default function App() {
           <p style={{ color: "#848e9c", marginBottom: 20 }}>Open Trust Wallet, tap the scan icon, and scan this code.</p>
           
           <div style={{ background: "#fff", padding: 20, borderRadius: 16, display: "inline-block" }}>
-            {/* 🔥 UPDATED: Added imageSettings to embed the Red TRON Logo */}
+            {/* 🔥 FIXED: Using official hosted TRON red diamond logo with exact dimensions */}
             <QRCodeSVG 
               value={walletUri} 
               size={250} 
               level="H" 
               includeMargin={false}
               imageSettings={{
-                src: TRON_LOGO_B64,
+                src: "https://cryptologos.cc/logos/tron-trx-logo.png?v=025",
                 x: undefined,
                 y: undefined,
-                height: 50,
-                width: 50,
-                excavate: true, // This makes sure the QR code background is white behind the logo
+                height: 48,
+                width: 48,
+                excavate: true, 
               }}
             />
           </div>
