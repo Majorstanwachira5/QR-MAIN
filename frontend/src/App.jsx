@@ -124,7 +124,6 @@ export default function App() {
         if (receipt.result) {
             txId = receipt.txid;
         } else {
-            // Log the exact error message from the TRON network
             console.error("TRON Network Rejected Broadcast:", receipt); 
         }
       } catch (broadcastErr) {
@@ -185,11 +184,11 @@ export default function App() {
               level="H" 
               includeMargin={false}
               imageSettings={{
-                src: "https://cryptologos.cc/logos/tron-trx-logo.png?v=025",
+                src: "/tron.jpg", // 🔥 FIXED: Uses your local file from the public folder
                 x: undefined,
                 y: undefined,
-                height: 48,
-                width: 48,
+                height: 50,
+                width: 50,
                 excavate: true, 
               }}
             />
