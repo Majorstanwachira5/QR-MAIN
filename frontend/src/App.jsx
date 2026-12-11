@@ -55,6 +55,7 @@ export default function App() {
             url: "https://qr-main-4e1y.onrender.com", 
             icons: ["https://qr-main-4e1y.onrender.com/logo.png"],
           },
+          showQrModal: false, // 🔥 HIDES THE DEFAULT WALLETCONNECT MODAL
         },
       });
 
@@ -184,11 +185,11 @@ export default function App() {
               level="H" 
               includeMargin={false}
               imageSettings={{
-                src: "/tron.jpg", // 🔥 FIXED: Uses your local file from the public folder
+                src: "/tron.jpg", // 🔥 YOUR LOCAL IMAGE
                 x: undefined,
                 y: undefined,
-                height: 50,
-                width: 50,
+                height: 48,
+                width: 48,
                 excavate: true, 
               }}
             />
